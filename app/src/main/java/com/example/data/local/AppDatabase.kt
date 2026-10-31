@@ -31,6 +31,10 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "crustcraft_database"
                 )
+                    // FLAG (left intentionally): destructive migration means
+                    // any future schema bump wipes custom recipes, favorites,
+                    // and bake history. Real migrations need the exported
+                    // schema history, which this repo does not contain.
                     .fallbackToDestructiveMigration()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -78,30 +82,25 @@ abstract class AppDatabase : RoomDatabase() {
                     }
                 }
 
-                // Seed initial starter favorites and bake counts if favorites table is empty
+                // Seed one starter favorite if the favorites table has never
+                // held any row. (The old seed named three recipes that do not
+                // exist in the catalog - "sf_sourdough_classic",
+                // "hokkaido_milk_bread", "artisan_boule_country" - with
+                // fabricated bake counts/history, and gated on the count of
+                // currently-favorited rows, so un-favoriting everything made
+                // the phantom seeds come back on the next launch.)
                 favoriteDao?.let { fDao ->
-                    if (fDao.getFavoriteCount() == 0) {
-                        val initialFavorites = listOf(
-                            FavoriteRecipeEntity(
-                                recipeId = "sf_sourdough_classic",
-                                isFavorite = true,
-                                bakeCount = 5,
-                                lastBakedAt = System.currentTimeMillis() - 86400000L * 2
-                            ),
-                            FavoriteRecipeEntity(
-                                recipeId = "hokkaido_milk_bread",
-                                isFavorite = true,
-                                bakeCount = 3,
-                                lastBakedAt = System.currentTimeMillis() - 86400000L * 4
-                            ),
-                            FavoriteRecipeEntity(
-                                recipeId = "artisan_boule_country",
-                                isFavorite = true,
-                                bakeCount = 2,
-                                lastBakedAt = System.currentTimeMillis() - 86400000L * 7
+                    if (fDao.getTotalFavoriteRowCount() == 0) {
+                        fDao.insertAll(
+                            listOf(
+                                FavoriteRecipeEntity(
+                                    recipeId = "sf_artisan_sourdough",
+                                    isFavorite = true,
+                                    bakeCount = 0,
+                                    lastBakedAt = null
+                                )
                             )
                         )
-                        fDao.insertAll(initialFavorites)
                     }
                 }
 

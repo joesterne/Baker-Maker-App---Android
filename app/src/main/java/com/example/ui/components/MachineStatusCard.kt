@@ -89,10 +89,12 @@ fun MachineStatusCard(
         label = "motor_rot_angle"
     )
 
-    // Second blade counter-rotation / synchronous turn for Zojirushi BB-PDC20
+    // Second blade counter-rotation / synchronous turn for Zojirushi BB-PDC20.
+    // It animated 0 -> 360, the SAME direction as the left blade, despite
+    // the "counter-rotating" copy - it must run 0 -> -360.
     val motorRotationRight by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 360f,
+        targetValue = -360f,
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = if (telemetry.motorRpm > 80) 500 else 1000,

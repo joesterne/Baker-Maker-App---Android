@@ -31,4 +31,10 @@ interface FavoriteRecipeDao {
 
     @Query("SELECT COUNT(*) FROM favorite_recipes WHERE isFavorite = 1")
     suspend fun getFavoriteCount(): Int
+
+    /** Total rows, favorited or not. Seeding must gate on this - gating on
+     *  getFavoriteCount() resurrected the seed favorites every time a user
+     *  un-favorited everything. */
+    @Query("SELECT COUNT(*) FROM favorite_recipes")
+    suspend fun getTotalFavoriteRowCount(): Int
 }

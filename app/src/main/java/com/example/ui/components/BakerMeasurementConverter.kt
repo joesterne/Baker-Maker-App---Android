@@ -533,10 +533,15 @@ fun CupsToGramsConverterSection(
 
     val inputValue = inputValueStr.toDoubleOrNull() ?: 0.0
 
+    // cupStandardMl was accepted but never used - conversions always used
+    // the raw gramsPerCup (defined per 240 ml cup). Scale the density by
+    // the user's cup standard so the setting actually takes effect.
+    val gramsPerCupAtStandard = selectedFlour.gramsPerCup * (cupStandardMl / 240.0)
+
     val calculatedResult = if (isCupsToGrams) {
-        BakingConverter.cupsToGrams(inputValue, selectedFlour)
+        inputValue * gramsPerCupAtStandard
     } else {
-        BakingConverter.gramsToCups(inputValue, selectedFlour)
+        if (gramsPerCupAtStandard > 0.0) inputValue / gramsPerCupAtStandard else 0.0
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -638,7 +643,7 @@ fun CupsToGramsConverterSection(
                             inputValueStr = preset
                         } else {
                             val cups = preset.toDouble()
-                            inputValueStr = BakingConverter.formatDouble(cups * selectedFlour.gramsPerCup)
+                            inputValueStr = BakingConverter.formatDouble(cups * gramsPerCupAtStandard)
                         }
                     }
                 ) {
@@ -688,7 +693,7 @@ fun CupsToGramsConverterSection(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Density: ${selectedFlour.gramsPerCup.toInt()}g per standard cup • ${selectedFlour.notes}",
+                    text = "Density: ${gramsPerCupAtStandard.toInt()}g per ${cupStandardMl.toInt()} ml cup • ${selectedFlour.notes}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

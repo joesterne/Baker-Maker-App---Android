@@ -2,4 +2,7 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="camera_photos" path="." />
     <files-path name="loaf_photos" path="loaf_photos/" />
+    <!-- Chat diagnostics photos live here; without this entry
+         FileProvider.getUriForFile threw and chat camera capture died silently. -->
+    <files-path name="chat_diagnostics" path="chat_diagnostics/" />
 </paths>

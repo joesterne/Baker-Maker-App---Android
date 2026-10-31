@@ -605,8 +605,9 @@ fun RecipeScalerSection(
 ) {
     val clipboardManager = LocalClipboardManager.current
     var scaleMultiplier by remember { mutableDoubleStateOf(1.0) }
-    var scaleModeIndex by remember { mutableIntStateOf(0) } // 0: By Multiplier, 1: By Target Pan Size
-    var customMultiplierInput by remember { mutableStateOf("1.0") }
+    // Removed dead state: scaleModeIndex was never read (the promised
+    // "By Target Pan Size" mode does not exist) and customMultiplierInput
+    // was written by the preset/slider handlers but never displayed or used.
     var copiedFormulaFeedback by remember { mutableStateOf(false) }
 
     // Ingredients to scale
@@ -691,7 +692,6 @@ fun RecipeScalerSection(
                         selected = isSelected,
                         onClick = {
                             scaleMultiplier = factor
-                            customMultiplierInput = String.format(Locale.US, "%.2f", factor)
                         },
                         label = {
                             Column {
@@ -735,7 +735,6 @@ fun RecipeScalerSection(
                     value = scaleMultiplier.toFloat(),
                     onValueChange = {
                         scaleMultiplier = it.toDouble()
-                        customMultiplierInput = String.format(Locale.US, "%.2f", it)
                     },
                     valueRange = 0.25f..3.0f,
                     steps = 55,

@@ -1,5 +1,6 @@
 package com.example.data.ai
 
+import android.util.Log
 import com.example.BuildConfig
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -29,8 +30,14 @@ object GeminiClient {
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(60, TimeUnit.SECONDS)
             .addInterceptor(
-                HttpLoggingInterceptor().apply {
-                    level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.HEADERS else HttpLoggingInterceptor.Level.NONE
+                HttpLoggingInterceptor { message ->
+                    // Custom logger that strips the key: the default logger
+                    // prints the full request line, and the Gemini key rides
+                    // in the URL as ?key=... (the old HEADERS level leaked
+                    // the whole key to logcat in debug builds).
+                    Log.d("GeminiApi", message.replace(Regex("key=[^&\\s]+"), "key=REDACTED"))
+                }.apply {
+                    level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
                 }
             )
             .build()

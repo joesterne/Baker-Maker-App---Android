@@ -32,7 +32,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,13 +69,12 @@ fun HydrationCalculatorSheet(
     val totalFlour = flourGrams + starterFlour
     val totalWater = waterGrams + starterWater
 
-    val hydrationPercent by remember {
-        derivedStateOf {
-            if (totalFlour > 0f) {
-                ((totalWater / totalFlour) * 100f).toInt()
-            } else 0
-        }
-    }
+    // Computed during composition: the old derivedStateOf captured the
+    // plain (non-state) totalFlour/totalWater vals, so the remembered lambda
+    // computed once from the initial inputs and the headline % never moved.
+    val hydrationPercent = if (totalFlour > 0f) {
+        ((totalWater / totalFlour) * 100f).toInt()
+    } else 0
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 

@@ -285,13 +285,17 @@ fun BreadStageTimerScreen(
                 }
             },
             confirmButton = {
+                // On the final stage there is no next step: the button used
+                // to restart the completed 0-second stage and loop the
+                // dialog + notification forever.
+                val isFinalStage = state.activeRoutine.stages.indexOf(completedStage) >= state.activeRoutine.stages.lastIndex
                 Button(
                     onClick = {
                         onDismissAlert()
-                        onStartCountdown()
+                        if (!isFinalStage) onStartCountdown()
                     }
                 ) {
-                    Text("Start Next Step")
+                    Text(if (isFinalStage) "Done" else "Start Next Step")
                 }
             },
             dismissButton = {

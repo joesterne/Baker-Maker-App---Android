@@ -234,7 +234,9 @@ fun LoafTroubleshootingSection(
 
             if (diagnosticMode == 0) {
                 val context = androidx.compose.ui.platform.LocalContext.current
-                val chatRepo = remember { BakingChatBotRepository(context) }
+                // Shared singleton: a per-screen instance here meant the
+                // chat history differed by entry point.
+                val chatRepo = remember { BakingChatBotRepository.getInstance(context) }
                 BakingChatBotSection(
                     chatRepository = chatRepo,
                     activeRecipe = recipe,

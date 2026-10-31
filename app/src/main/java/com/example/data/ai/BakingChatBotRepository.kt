@@ -30,7 +30,22 @@ data class BakingChatUiState(
 class BakingChatBotRepository(
     private val context: Context
 ) {
+    // App-lifetime scope (this repository is a singleton - see getInstance).
     private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    companion object {
+        @Volatile
+        private var instance: BakingChatBotRepository? = null
+
+        /** Single shared instance. LoafTroubleshootingSection used to create
+         *  its own repository per screen via remember{}, so chat history
+         *  differed between the Dashboard and Recipe Detail entry points. */
+        fun getInstance(context: Context): BakingChatBotRepository {
+            return instance ?: synchronized(this) {
+                instance ?: BakingChatBotRepository(context.applicationContext).also { instance = it }
+            }
+        }
+    }
 
     private val _uiState = MutableStateFlow(
         BakingChatUiState(
@@ -74,9 +89,24 @@ class BakingChatBotRepository(
     ) = withContext(Dispatchers.IO) {
         val trimmed = userText.trim()
         val currentPendingUri = _uiState.value.pendingImageUri
-        val currentPendingBase64 = _uiState.value.pendingImageBase64
+        var currentPendingBase64 = _uiState.value.pendingImageBase64
 
-        if (trimmed.isEmpty() && currentPendingBase64 == null) return@withContext
+        if (trimmed.isEmpty() && currentPendingUri == null && currentPendingBase64 == null) return@withContext
+
+        // The send button enables on pendingImageUri, but the Base64 encode
+        // runs async - sending before it finished used to silently drop the
+        // message (empty text) or send text with a photo that was displayed
+        // in the bubble yet never included in the request. Encode on demand
+        // here instead, and surface a failure instead of dropping silently.
+        if (currentPendingBase64 == null && currentPendingUri != null) {
+            currentPendingBase64 = uriToBase64(currentPendingUri)
+            if (currentPendingBase64 == null) {
+                _uiState.update {
+                    it.copy(errorMessage = "Couldn't read that photo - please attach it again.")
+                }
+                return@withContext
+            }
+        }
 
         val userMessage = ChatMessage(
             isUser = true,
@@ -117,10 +147,15 @@ class BakingChatBotRepository(
             val allMessages = _uiState.value.messages
             val contentsList = mutableListOf<GeminiContent>()
 
-            // Add history skipping initial welcome bot greeting for model context
-            allMessages.drop(1).forEach { msg ->
+            // Add history skipping initial welcome bot greeting for model context.
+            // Only the MOST RECENT image is resent: previously every prior
+            // photo's Base64 was re-uploaded on every request, so request
+            // size and token cost grew unboundedly across a session.
+            val history = allMessages.drop(1)
+            val lastImageIndex = history.indexOfLast { it.imageBase64 != null }
+            history.forEachIndexed { index, msg ->
                 val parts = mutableListOf<GeminiPart>()
-                if (msg.imageBase64 != null) {
+                if (msg.imageBase64 != null && index == lastImageIndex) {
                     parts.add(
                         GeminiPart(
                             inlineData = GeminiInlineData(

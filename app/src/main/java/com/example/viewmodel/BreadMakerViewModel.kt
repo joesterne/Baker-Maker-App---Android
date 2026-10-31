@@ -423,6 +423,11 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
         current.activeRecipe?.let { recordRecipeBake(it.id) }
         showFeedback("Baking cycle started: ${current.activeRecipe?.title ?: "Program"}")
         checkForStageAlert(current.currentStageIndex, isStageStart = true)
+        // The Dashboard has two cycle engines (this telemetry simulation and
+        // the Room-backed tracker) with two separate Start buttons, and
+        // neither used to start the other - starting here also starts the
+        // tracker so its add-in alarm / notification pipeline runs.
+        startTrackedCycle()
     }
 
     fun pauseBakingCycle() {
@@ -501,7 +506,11 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
 
     fun testProofingCountdownAlert() {
         val recipe = _telemetry.value.activeRecipe ?: PreloadedRecipes.SOURDOUGH_RECIPES.first()
-        val proofStage = recipe.stages.find { it.type == BakingStageType.RISE_3 } ?: recipe.stages[4]
+        // Was stages[4]: crashed with IndexOutOfBoundsException for the
+        // 4-stage recipes that have no RISE_3 stage.
+        val proofStage = recipe.stages.find { it.type == BakingStageType.RISE_3 }
+            ?: recipe.stages.getOrNull(4)
+            ?: recipe.stages.last()
         val nextStage = recipe.stages.find { it.type == BakingStageType.BAKE }
 
         val alert = StepCompletionAlert(
@@ -907,6 +916,15 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
 
     fun startStageCountdown() {
         if (_stageTimersState.value.isRunning) return
+        // Guard the final-stage loop: after the last stage completes, the
+        // state keeps currentStageIndex on that completed 0-second stage,
+        // and the completion dialog's "Start Next Step" used to restart it -
+        // instantly re-completing, re-notifying, and re-showing the dialog.
+        val currentStage = _stageTimersState.value.currentStage
+        if (currentStage != null && currentStage.isCompleted && currentStage.remainingSeconds <= 0) {
+            showFeedback("All stages complete - reset or select another stage to run a new countdown")
+            return
+        }
         _stageTimersState.update { it.copy(isRunning = true) }
         startStageCountdownTicker()
         val stageName = _stageTimersState.value.currentStage?.name ?: "Stage"
@@ -1092,6 +1110,14 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
             repository.saveOrUpdateCycleTracker(updated)
             startTrackedCycleTicker(cycleId)
             showFeedback("▶️ Started multi-stage tracking for ${current.cycleName} (Room DB)")
+            // Mirror image of the call in startBakingCycle: starting from
+            // the tracker card also starts the telemetry engine (when the
+            // machine preconditions hold) so the two never diverge.
+            val t = _telemetry.value
+            if (t.state != MachineState.RUNNING && t.isConnected && t.panLocked) {
+                _telemetry.update { it.copy(state = MachineState.RUNNING) }
+                startTicker()
+            }
         }
     }
 
@@ -1263,14 +1289,21 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
         trackedCycleJob?.cancel()
         trackedCycleJob = viewModelScope.launch {
             while (isActive) {
-                val current = repository.getActiveCycleTracker() ?: break
-                if (current.status != BreadMachineCycleTrackerEntity.STATUS_RUNNING) break
+                val before = repository.getActiveCycleTracker() ?: break
+                if (before.status != BreadMachineCycleTrackerEntity.STATUS_RUNNING) break
 
-                val speed = current.simulationSpeed.coerceIn(1, 60)
+                val speed = before.simulationSpeed.coerceIn(1, 60)
                 val stepDelay = if (speed > 10) 250L else (1000L / speed)
                 val stepDelta = if (speed > 10) (speed / 4).coerceAtLeast(1) else 1
 
                 delay(stepDelay)
+
+                // Re-read after the delay: the row captured before it is
+                // stale, and writing progress back from it (including its
+                // currentStageIndex) silently reverted any stage jump the
+                // user made in the tracker stepper during the tick window.
+                val current = repository.getActiveCycleTracker() ?: break
+                if (current.status != BreadMachineCycleTrackerEntity.STATUS_RUNNING) break
 
                 val newStageElapsed = current.stageElapsedSeconds + stepDelta
                 val newTotalElapsed = (current.totalElapsedSeconds + stepDelta).coerceAtMost(current.totalDurationSeconds)
@@ -1281,7 +1314,10 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
                     !current.addInAlarmAcknowledged
                 ) {
                     val triggerSecs = (current.addInMinuteMark * 60).coerceAtMost((current.stageDurationSeconds * 0.75f).toInt())
-                    if (newStageElapsed >= triggerSecs || newStageElapsed >= (current.stageDurationSeconds / 2)) {
+                    // The old extra `|| elapsed >= stageDuration / 2` clause
+                    // fired the alarm at 50% whenever the configured mark was
+                    // past halfway - triggerSecs alone is the user's setting.
+                    if (newStageElapsed >= triggerSecs) {
                         repository.updateAddInAlarm(cycleId, triggered = true, acknowledged = false)
                         if (current.addInChimeSound) {
                             notificationHelper.sendIngredientAlert(

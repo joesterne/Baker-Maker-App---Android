@@ -126,7 +126,9 @@ fun BreadMachineCyclesTimerScreen(
     var isRunning by remember { mutableStateOf(false) }
     var currentStageIndex by remember { mutableIntStateOf(0) }
     var stageElapsedSeconds by remember { mutableIntStateOf(0) }
-    var totalElapsedSeconds by remember { mutableIntStateOf(0) }
+    // totalElapsedSeconds is DERIVED below (sum of finished stages + current
+    // stage elapsed). It used to be a separately maintained counter that
+    // desynced on every stage transition, skip, jump, and adjust.
     var simulationSpeed by remember { mutableIntStateOf(1) } // 1x, 10x, 30x, 60x
 
     // Active alert dialog state
@@ -137,6 +139,9 @@ fun BreadMachineCyclesTimerScreen(
     val stages = selectedCycle.stages
     val activeStage = stages.getOrNull(currentStageIndex) ?: stages.first()
     val activeStageTotalSeconds = activeStage.durationMinutes * 60
+
+    val totalElapsedSeconds =
+        stages.take(currentStageIndex).sumOf { it.durationMinutes * 60 } + stageElapsedSeconds
 
     // Calculate progress fractions
     val totalCycleDurationSeconds = selectedCycle.totalDurationSeconds
@@ -180,19 +185,20 @@ fun BreadMachineCyclesTimerScreen(
                 val nextIndex = currentStageIndex + 1
                 if (nextIndex < stages.size) {
                     currentStageIndex = nextIndex
-                    stageElapsedSeconds = 0
-                    totalElapsedSeconds += stepDelta
+                    // Carry the boundary overshoot into the next stage
+                    // (the old code reset to 0 and added only stepDelta to
+                    // the total, losing the remainder).
+                    stageElapsedSeconds = (stageElapsedSeconds + stepDelta - currentStageSecs).coerceAtLeast(0)
                 } else {
-                    // Full cycle complete!
+                    // Full cycle complete! (Derived total now equals the
+                    // full cycle duration on its own.)
                     isRunning = false
-                    totalElapsedSeconds = totalCycleDurationSeconds
                     stageElapsedSeconds = currentStageSecs
                     showCompletionDialog = true
                     break
                 }
             } else {
                 stageElapsedSeconds += stepDelta
-                totalElapsedSeconds = (totalElapsedSeconds + stepDelta).coerceAtMost(totalCycleDurationSeconds)
             }
         }
     }
@@ -299,7 +305,6 @@ fun BreadMachineCyclesTimerScreen(
                                 isRunning = false
                                 currentStageIndex = 0
                                 stageElapsedSeconds = 0
-                                totalElapsedSeconds = 0
                             }
                         },
                         leadingIcon = {
@@ -357,12 +362,9 @@ fun BreadMachineCyclesTimerScreen(
                 isRunning = false
                 currentStageIndex = 0
                 stageElapsedSeconds = 0
-                totalElapsedSeconds = 0
             },
             onSkipStage = {
                 if (currentStageIndex < stages.size - 1) {
-                    val skippedStageSecs = activeStage.durationMinutes * 60
-                    totalElapsedSeconds = (totalElapsedSeconds + (skippedStageSecs - stageElapsedSeconds)).coerceAtMost(totalCycleDurationSeconds)
                     currentStageIndex += 1
                     stageElapsedSeconds = 0
                 }

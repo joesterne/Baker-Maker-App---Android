@@ -151,7 +151,9 @@ class MainActivity : ComponentActivity() {
                                 viewModel.updateRecipePhoto(currentRecipe.id, newPhotoUri)
                             },
                             onToggleFavorite = { viewModel.toggleFavoriteRecipe(it) },
-                            currentModel = telemetry.model
+                            currentModel = telemetry.model,
+                            converterSettings = telemetry.converterSettings,
+                            onUpdateConverterSettings = { viewModel.updateConverterSettings(it) }
                         )
                     }
                     is ScreenState.RecipeEditor -> {

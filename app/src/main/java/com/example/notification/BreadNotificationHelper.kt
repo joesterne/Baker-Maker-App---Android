@@ -19,7 +19,8 @@ class BreadNotificationHelper(private val context: Context) {
         const val CHANNEL_ID = "crustcraft_baking_alerts"
         const val CHANNEL_NAME = "Bread Maker Baking & Ingredient Alerts"
         const val NOTIFICATION_ID_INGREDIENT = 1001
-        const val NOTIFICATION_ID_STAGE = 1002
+        // NOTIFICATION_ID_STAGE (1002) removed: defined but never used -
+        // step-complete notifications use NOTIFICATION_ID_STEP_FINISHED.
         const val NOTIFICATION_ID_COMPLETE = 1003
         const val NOTIFICATION_ID_STEP_FINISHED = 1004
     }

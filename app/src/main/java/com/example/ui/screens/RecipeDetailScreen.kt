@@ -104,12 +104,17 @@ fun RecipeDetailScreen(
     onSavePhoto: (String?) -> Unit = {},
     onToggleFavorite: (String) -> Unit = {},
     currentModel: BreadMakerModel = BreadMakerModel.ZOJIRUSHI_BB_PDC20,
+    // Hoisted from the ViewModel's telemetry state: this screen used to keep
+    // its own throwaway remember-state ConverterSettings, so changes made
+    // here never reached the Dashboard converter (and vice versa) and were
+    // lost on navigation.
+    converterSettings: ConverterSettings = ConverterSettings(),
+    onUpdateConverterSettings: (ConverterSettings) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var showConverterDialog by remember { mutableStateOf(false) }
     var showScaleDialog by remember { mutableStateOf(false) }
-    var converterSettings by remember { mutableStateOf(ConverterSettings()) }
 
     // Camera & Photo State
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -950,7 +955,7 @@ fun RecipeDetailScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     BakerMeasurementConverterCard(
                         settings = converterSettings,
-                        onUpdateSettings = { converterSettings = it }
+                        onUpdateSettings = onUpdateConverterSettings
                     )
                 }
             }

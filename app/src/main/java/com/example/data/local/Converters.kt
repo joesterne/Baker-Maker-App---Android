@@ -1,5 +1,7 @@
 package com.example.data.local
 
+import android.util.Log
+
 import androidx.room.TypeConverter
 import com.example.data.model.BakingStage
 import com.example.data.model.BakingStageType
@@ -38,7 +40,10 @@ class Converters {
         if (value.isNullOrBlank() || value == "[]") return emptyList()
         return try {
             ingredientAdapter.fromJson(value) ?: emptyList()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // Was a silent swallow: corrupt stored JSON read back as a
+            // recipe with zero ingredients, with no trace anywhere.
+            Log.e("Converters", "Failed to parse stored ingredient list", e)
             emptyList()
         }
     }
@@ -53,7 +58,8 @@ class Converters {
         if (value.isNullOrBlank() || value == "[]") return emptyList()
         return try {
             stageAdapter.fromJson(value) ?: emptyList()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e("Converters", "Failed to parse stored stage list", e)
             emptyList()
         }
     }
@@ -68,7 +74,8 @@ class Converters {
         if (value.isNullOrBlank() || value == "[]") return emptyList()
         return try {
             stringListAdapter.fromJson(value) ?: emptyList()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e("Converters", "Failed to parse stored string list", e)
             emptyList()
         }
     }

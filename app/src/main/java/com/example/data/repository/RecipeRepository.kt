@@ -151,7 +151,7 @@ class RecipeRepository(
     }
 
     suspend fun ensureSeeded() {
-        if (recipeDao.getRecipeCount() == 0 || customRecipeDao.getCustomRecipeCount() == 0 || favoriteRecipeDao.getFavoriteCount() == 0 || cycleTrackingDao.getCycleCount() == 0) {
+        if (recipeDao.getRecipeCount() == 0 || customRecipeDao.getCustomRecipeCount() == 0 || favoriteRecipeDao.getTotalFavoriteRowCount() == 0 || cycleTrackingDao.getCycleCount() == 0) {
             AppDatabase.seedInitialRecipes(recipeDao, customRecipeDao, favoriteRecipeDao, cycleTrackingDao)
         }
     }

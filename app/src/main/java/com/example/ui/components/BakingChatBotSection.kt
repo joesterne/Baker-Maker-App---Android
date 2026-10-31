@@ -3,6 +3,7 @@ package com.example.ui.components
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -122,7 +123,12 @@ fun BakingChatBotSection(
                 cameraPhotoUri = uri
                 takePictureLauncher.launch(uri)
             } catch (e: Exception) {
-                e.printStackTrace()
+                // Was printStackTrace: the tap silently did nothing (this
+                // path threw for every user while file_paths.xml lacked the
+                // chat_diagnostics entry). Surface it in the chat instead.
+                android.util.Log.e("BakingChatBot", "Camera capture setup failed", e)
+                chatRepository.setPendingImage(null)
+                Toast.makeText(context, "Camera unavailable: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -145,7 +151,8 @@ fun BakingChatBotSection(
                 cameraPhotoUri = uri
                 takePictureLauncher.launch(uri)
             } catch (e: Exception) {
-                e.printStackTrace()
+                android.util.Log.e("BakingChatBot", "Camera capture setup failed", e)
+                Toast.makeText(context, "Camera unavailable: ${e.message}", Toast.LENGTH_LONG).show()
             }
         } else {
             requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
