@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.model.PreloadedBreadMachineCycles
+import com.example.data.model.RecipeCategory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,7 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
-                            // Prepopulate Room database with initial sourdough, specialty, official recipes, and cycle tracking
+                            // Prepopulate Room database with initial sourdough, specialty, cookies, official recipes, and cycle tracking
                             INSTANCE?.let { database ->
                                 CoroutineScope(Dispatchers.IO).launch {
                                     seedInitialRecipes(
@@ -68,6 +69,10 @@ abstract class AppDatabase : RoomDatabase() {
                 if (dao.getRecipeCount() == 0) {
                     val entities = PreloadedRecipes.RECIPES.map { RecipeEntity.fromDomain(it) }
                     dao.insertAll(entities)
+                } else if (dao.getRecipeCountByCategory(RecipeCategory.COOKIES) == 0) {
+                    // Ensure preloaded cookie recipes are added cleanly to existing databases
+                    val cookieEntities = PreloadedRecipes.COOKIE_RECIPES.map { RecipeEntity.fromDomain(it) }
+                    dao.insertAll(cookieEntities)
                 }
 
                 // Seed initial custom recipes into the custom_recipes Room table

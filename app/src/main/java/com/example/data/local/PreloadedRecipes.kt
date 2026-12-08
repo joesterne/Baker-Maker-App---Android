@@ -452,6 +452,224 @@ object PreloadedRecipes {
         )
     )
 
-    // Combined list: sourdough + specialty + official Zojirushi BB-PDC20 manual recipes
-    val RECIPES: List<BreadRecipe> = SOURDOUGH_RECIPES + OTHER_SPECIALTY_RECIPES + ZojirushiManualRecipes.RECIPES.drop(2)
+    val COOKIE_RECIPES: List<BreadRecipe> = listOf(
+        BreadRecipe(
+            id = "cookie_brown_butter_choc_chip",
+            title = "Brown Butter Chocolate Chip Cookies",
+            subtitle = "Chewy Centers • Crisp Toffee Edges • Chip Chime",
+            description = "Bakery-style brown butter chocolate chip cookies mixed effortlessly in the bread machine pan on Dough mode, with a Knead 2 add-in chime for dark chocolate chunks and toasted pecans.",
+            category = RecipeCategory.COOKIES,
+            primaryFlour = "All-Purpose Flour (10.5%)",
+            specialtyFlours = listOf("Toasted Milk Solids (Brown Butter)"),
+            yeastType = YeastType.CHEMICAL_LEAVENING,
+            defaultLoafSize = LoafSize.ONE_HALF_LB,
+            defaultCrust = CrustShade.MEDIUM,
+            hydrationPercent = 32,
+            totalTimeMinutes = 52,
+            zojirushiRecommendedCourse = ZojirushiMenuCourse.DOUGH,
+            ingredients = listOf(
+                RecipeIngredient("ck_bb1", "Browned Unsalted Butter (cooled to 70°F)", "170 g (1.5 sticks)", 61f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_bb2", "Dark Brown Sugar (packed)", "165 g", 59f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_bb3", "Granulated Cane Sugar", "85 g", 30f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_bb4", "Large Egg + 1 Egg Yolk (room temp)", "70 g", 25f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_bb5", "Pure Vanilla Extract", "10 ml (2 tsp)", 3.5f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_bb6", "Unbleached All-Purpose Flour", "280 g", 100f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_bb7", "Baking Soda + Fine Sea Salt", "4 g soda / 5 g salt", 3.2f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_bb8", "70% Dark Chocolate Chunks & Semi-Sweet Chips", "220 g", 79f, BakingStageType.KNEAD_2, isAutoDispenser = true, notes = "Add at chip chime so chunks stay whole!"),
+                RecipeIngredient("ck_bb9", "Flaky Maldon Sea Salt (finishing)", "3 g", 0f, BakingStageType.BAKE)
+            ),
+            stages = listOf(
+                BakingStage(BakingStageType.PREHEAT, "Brown Butter & Sugar Creaming", 8, 72, 0, 85),
+                BakingStage(BakingStageType.KNEAD_1, "Egg, Vanilla & Flour Fold", 7, 72, 0, 60),
+                BakingStage(
+                    BakingStageType.KNEAD_2,
+                    "Chocolate Chunk Add-In",
+                    5,
+                    70,
+                    0,
+                    35,
+                    hasIngredientAlert = true,
+                    alertTitle = "Dispenser Chime: Add Chocolate Chunks",
+                    alertDescription = "Drop chocolate chunks into pan so twin paddles fold without crushing."
+                ),
+                BakingStage(BakingStageType.REST_AUTOLYSE, "Dough Chill & Flour Hydration", 20, 62, 0, 0),
+                BakingStage(BakingStageType.BAKE, "Sheet Pan Bake (350°F)", 12, 350, 85, 0)
+            ),
+            bakerNotes = listOf(
+                "Stop mixing as soon as flour streaks disappear to keep cookies tender instead of tough.",
+                "Chilling the dough for at least 20 minutes prevents excessive spreading and deepens butterscotch aroma."
+            )
+        ),
+        BreadRecipe(
+            id = "cookie_oatmeal_raisin_walnut",
+            title = "Oatmeal Raisin & Toasted Walnut Cookies",
+            subtitle = "Warm Cinnamon Spice • Add-In Dispenser Friendly",
+            description = "Hearty old-fashioned rolled oats, brown sugar molasses warmth, plump soaked raisins, and toasted walnuts mixed cleanly at the bread maker's add-in chime.",
+            category = RecipeCategory.COOKIES,
+            primaryFlour = "All-Purpose Flour + Rolled Oats",
+            specialtyFlours = listOf("Old-Fashioned Rolled Oats (65%)"),
+            yeastType = YeastType.CHEMICAL_LEAVENING,
+            defaultLoafSize = LoafSize.ONE_HALF_LB,
+            defaultCrust = CrustShade.MEDIUM,
+            hydrationPercent = 34,
+            totalTimeMinutes = 50,
+            zojirushiRecommendedCourse = ZojirushiMenuCourse.DOUGH,
+            ingredients = listOf(
+                RecipeIngredient("ck_or1", "Unsalted Butter (softened)", "150 g", 71f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_or2", "Dark Brown Sugar", "180 g", 86f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_or3", "Granulated Sugar", "50 g", 24f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_or4", "Large Eggs (room temp)", "2 whole (100g)", 48f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_or5", "All-Purpose Flour", "210 g", 100f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_or6", "Ground Cinnamon + Baking Soda + Salt", "5 g / 4 g / 4 g", 6f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_or7", "Old-Fashioned Rolled Oats", "220 g", 105f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_or8", "Plump Raisins & Toasted Walnuts", "180 g total", 86f, BakingStageType.KNEAD_2, isAutoDispenser = true, notes = "Soak raisins 10 min & pat dry before chime!")
+            ),
+            stages = listOf(
+                BakingStage(BakingStageType.PREHEAT, "Butter & Brown Sugar Creaming", 8, 72, 0, 85),
+                BakingStage(BakingStageType.KNEAD_1, "Oat & Cinnamon Dough Mix", 8, 72, 0, 60),
+                BakingStage(
+                    BakingStageType.KNEAD_2,
+                    "Raisin & Walnut Dispenser Fold",
+                    5,
+                    72,
+                    0,
+                    40,
+                    hasIngredientAlert = true,
+                    alertTitle = "Add-In Chime: Raisins & Walnuts",
+                    alertDescription = "Chime sounds! Add plump raisins and toasted chopped walnuts."
+                ),
+                BakingStage(BakingStageType.REST_AUTOLYSE, "Oat Hydration Rest", 17, 65, 0, 0),
+                BakingStage(BakingStageType.BAKE, "Golden Chew Bake (350°F)", 12, 350, 85, 0)
+            ),
+            bakerNotes = listOf(
+                "Soaking raisins in warm water or rum for 10 minutes keeps them juicy in the oven.",
+                "Pull sheets from the oven when edges are golden while centers still look slightly soft."
+            )
+        ),
+        BreadRecipe(
+            id = "cookie_peanut_butter_crisscross",
+            title = "Classic Peanut Butter Criss-Cross Cookies",
+            subtitle = "Rich Roasted Peanut • Tender Melt-In-Mouth Crumb",
+            description = "Ultra-rich creamy peanut butter cookies with iconic fork-pressed hatch marks and optional roasted peanut crunch added during the Knead 2 chime.",
+            category = RecipeCategory.COOKIES,
+            primaryFlour = "All-Purpose Flour",
+            specialtyFlours = listOf("Creamy Peanut Butter (115%)"),
+            yeastType = YeastType.CHEMICAL_LEAVENING,
+            defaultLoafSize = LoafSize.ONE_LB,
+            defaultCrust = CrustShade.MEDIUM,
+            hydrationPercent = 28,
+            totalTimeMinutes = 42,
+            zojirushiRecommendedCourse = ZojirushiMenuCourse.DOUGH,
+            ingredients = listOf(
+                RecipeIngredient("ck_pb1", "Creamy Peanut Butter (homogenized)", "250 g", 114f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_pb2", "Unsalted Butter (softened)", "115 g", 52f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_pb3", "Light Brown Sugar + White Sugar", "100 g + 90 g", 86f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_pb4", "Large Egg + Vanilla Extract", "50 g + 5 ml", 25f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_pb5", "All-Purpose Flour", "220 g", 100f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_pb6", "Baking Soda + Baking Powder + Salt", "4 g / 2 g / 3 g", 4f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_pb7", "Chopped Honey-Roasted Peanuts", "75 g", 34f, BakingStageType.KNEAD_2, isAutoDispenser = true)
+            ),
+            stages = listOf(
+                BakingStage(BakingStageType.PREHEAT, "Peanut Butter & Sugar Whip", 7, 74, 0, 90),
+                BakingStage(BakingStageType.KNEAD_1, "Dry Flour Incorporation", 6, 74, 0, 55),
+                BakingStage(
+                    BakingStageType.KNEAD_2,
+                    "Roasted Peanut Fold-In",
+                    4,
+                    72,
+                    0,
+                    35,
+                    hasIngredientAlert = true,
+                    alertTitle = "Add-In Chime: Roasted Peanuts",
+                    alertDescription = "Add chopped honey-roasted peanuts or peanut butter chips."
+                ),
+                BakingStage(BakingStageType.REST_AUTOLYSE, "Portion & Fork Criss-Cross", 15, 68, 0, 0),
+                BakingStage(BakingStageType.BAKE, "Crisp-Edge Bake (350°F)", 10, 350, 80, 0)
+            ),
+            bakerNotes = listOf(
+                "Dip fork tines in granulated sugar before pressing criss-crosses to prevent sticking.",
+                "Let cookies rest 5 minutes on the baking tray before transferring to a cooling rack."
+            )
+        ),
+        BreadRecipe(
+            id = "cookie_cinnamon_snickerdoodle",
+            title = "Crisp-Edge Cinnamon Snickerdoodles",
+            subtitle = "Cream of Tartar Tang • Crackled Cinnamon Sugar Crust",
+            description = "Pillow-soft spiced sugar cookies lifted with traditional cream of tartar and baking soda for that unmistakable tangy chew and crackled cinnamon-sugar shell.",
+            category = RecipeCategory.COOKIES,
+            primaryFlour = "Unbleached Pastry / AP Flour",
+            specialtyFlours = listOf("Cream of Tartar Leavening"),
+            yeastType = YeastType.CHEMICAL_LEAVENING,
+            defaultLoafSize = LoafSize.ONE_HALF_LB,
+            defaultCrust = CrustShade.LIGHT,
+            hydrationPercent = 30,
+            totalTimeMinutes = 40,
+            zojirushiRecommendedCourse = ZojirushiMenuCourse.DOUGH,
+            ingredients = listOf(
+                RecipeIngredient("ck_sn1", "Unsalted Butter (softened)", "225 g (2 sticks)", 64f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_sn2", "Granulated Sugar", "265 g", 76f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_sn3", "Large Eggs (room temp)", "2 whole (100g)", 29f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_sn4", "All-Purpose Flour", "350 g", 100f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_sn5", "Cream of Tartar + Baking Soda + Salt", "8 g / 5 g / 3 g", 4.5f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_sn6", "Cinnamon-Sugar Rolling Coating (50g sugar + 8g cinnamon)", "58 g", 0f, BakingStageType.REST_AUTOLYSE, notes = "Roll dough balls before sheet pan baking")
+            ),
+            stages = listOf(
+                BakingStage(BakingStageType.PREHEAT, "Fluffy Butter & Sugar Cream", 8, 72, 0, 95),
+                BakingStage(BakingStageType.KNEAD_1, "Cream of Tartar & Flour Mix", 7, 72, 0, 55),
+                BakingStage(BakingStageType.REST_AUTOLYSE, "Dough Chill & Cinnamon Roll", 15, 65, 0, 0, hasIngredientAlert = true, alertTitle = "Roll in Cinnamon Sugar", alertDescription = "Scoop 35g dough balls and coat generously in cinnamon-sugar mix."),
+                BakingStage(BakingStageType.BAKE, "High-Heat Crackle Bake (375°F)", 10, 375, 90, 0)
+            ),
+            bakerNotes = listOf(
+                "Cream of tartar reacts with baking soda for snickerdoodle's signature tang and chew.",
+                "Bake at 375°F just until puffed and cracked; centers settle into chewy perfection while cooling."
+            )
+        ),
+        BreadRecipe(
+            id = "cookie_vanilla_bean_shortbread",
+            title = "Scottish Vanilla Bean Butter Shortbread",
+            subtitle = "3-Ingredient Pure Butter • Delicate Sandy Snap",
+            description = "Traditional high-butter shortbread dough brought together cleanly by bread machine paddles without overworking, creating melt-in-your-mouth tender shortbread rounds.",
+            category = RecipeCategory.COOKIES,
+            primaryFlour = "Pastry Flour + Rice Flour",
+            specialtyFlours = listOf("White Rice Flour (15% for sandy snap)"),
+            yeastType = YeastType.CHEMICAL_LEAVENING,
+            defaultLoafSize = LoafSize.ONE_LB,
+            defaultCrust = CrustShade.LIGHT,
+            hydrationPercent = 22,
+            totalTimeMinutes = 56,
+            zojirushiRecommendedCourse = ZojirushiMenuCourse.DOUGH,
+            ingredients = listOf(
+                RecipeIngredient("ck_sb1", "Cultured European Butter (82% fat, room temp)", "225 g", 80f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_sb2", "Powdered Confectioners' Sugar", "85 g", 30f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_sb3", "Vanilla Bean Paste + Fine Sea Salt", "1 tsp + 3 g", 2f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck_sb4", "All-Purpose or Pastry Flour", "240 g", 85f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_sb5", "Fine White Rice Flour (for crisp snap)", "42 g", 15f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck_sb6", "Crystallized Ginger or Pistachios (optional)", "45 g", 16f, BakingStageType.KNEAD_2, isAutoDispenser = true)
+            ),
+            stages = listOf(
+                BakingStage(BakingStageType.PREHEAT, "Cultured Butter & Sugar Whip", 7, 70, 0, 80),
+                BakingStage(BakingStageType.KNEAD_1, "Gentle Flour & Rice Flour Clump", 6, 70, 0, 45),
+                BakingStage(
+                    BakingStageType.KNEAD_2,
+                    "Optional Pistachio/Ginger Fold",
+                    3,
+                    68,
+                    0,
+                    30,
+                    hasIngredientAlert = true,
+                    alertTitle = "Optional Add-In Chime",
+                    alertDescription = "Fold in crushed pistachios, lemon zest, or diced crystallized ginger."
+                ),
+                BakingStage(BakingStageType.REST_AUTOLYSE, "Chill Slab & Dock With Fork", 22, 58, 0, 0),
+                BakingStage(BakingStageType.BAKE, "Low & Slow Golden Bake (325°F)", 18, 325, 70, 0)
+            ),
+            bakerNotes = listOf(
+                "Replacing 15% wheat flour with white rice flour creates an authentic bakery sandy melt.",
+                "Dock chilled shortbread dough with a fork before baking so steam escapes evenly."
+            )
+        )
+    )
+
+    // Combined list: sourdough + specialty + cookies + official Zojirushi BB-PDC20 manual recipes
+    val RECIPES: List<BreadRecipe> = SOURDOUGH_RECIPES + OTHER_SPECIALTY_RECIPES + COOKIE_RECIPES + ZojirushiManualRecipes.RECIPES.drop(2)
 }

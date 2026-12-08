@@ -52,7 +52,7 @@ class BakingChatBotRepository(
             messages = listOf(
                 ChatMessage(
                     isUser = false,
-                    text = "Hello! I am your AI Master Baker & Diagnostic Assistant 🥖👨‍🍳\n\nI can analyze any bread issue you encounter—from sunken tops, dense crumb, and gummy texture to paddle marks and crust color.\n\nType your question, or tap 📷 Camera / 🖼️ Gallery to show me a picture of your loaf for visual analysis!"
+                    text = "Hello! I am your AI Master Baker & Diagnostic Assistant 🥖🍪👨‍🍳\n\nI can analyze any bread or cookie issue you encounter—from sunken tops, dense crumb, and gummy texture to flat cookie spread, paddle marks, and crust color.\n\nType your question, or tap 📷 Camera / 🖼️ Gallery to show me a picture of your bake for visual analysis!"
                 )
             )
         )
@@ -110,7 +110,7 @@ class BakingChatBotRepository(
 
         val userMessage = ChatMessage(
             isUser = true,
-            text = trimmed.ifEmpty { "Diagnose this bread picture." },
+            text = trimmed.ifEmpty { "Diagnose this bake picture." },
             imageBase64 = currentPendingBase64,
             imageUri = currentPendingUri?.toString()
         )
@@ -124,6 +124,26 @@ class BakingChatBotRepository(
                 pendingImageBase64 = null,
                 errorMessage = null
             )
+        }
+
+        // Check for offline Easter Egg commands (jokes, sourdough haikus, sudo make me bread)
+        val secretReply = com.example.data.eastereggs.EasterEggSecrets.matchChatSecret(trimmed)
+        if (secretReply != null) {
+            val (replyText, shouldUnlock) = secretReply
+            if (shouldUnlock) {
+                com.example.data.eastereggs.EasterEggManager.getInstance(context)
+                    .unlock(com.example.data.eastereggs.BakerEasterEgg.YEAST_WHISPERER_CHAT)
+            }
+            _uiState.update { state ->
+                state.copy(
+                    isLoading = false,
+                    messages = state.messages + ChatMessage(
+                        isUser = false,
+                        text = replyText
+                    )
+                )
+            }
+            return@withContext
         }
 
         try {
@@ -178,22 +198,22 @@ class BakingChatBotRepository(
 
             val recipeContext = if (activeRecipe != null) {
                 val ingSummary = activeRecipe.ingredients.joinToString(", ") { "${it.name} (${it.amount})" }
-                "Active Recipe: ${activeRecipe.title} (Hydration: ${activeRecipe.hydrationPercent}%, Yeast: ${activeRecipe.yeastType.label}, Crust: ${activeRecipe.defaultCrust.label}, Ingredients: $ingSummary)"
+                "Active Recipe: ${activeRecipe.title} (Category: ${activeRecipe.category.label}, Hydration/Moisture: ${activeRecipe.hydrationPercent}%, Leavening: ${activeRecipe.yeastType.label}, Crust/Finish: ${activeRecipe.defaultCrust.label}, Ingredients: $ingSummary)"
             } else {
                 "No active recipe currently loaded."
             }
 
             val systemInstructionText = """
-                You are an expert artisan master baker and diagnostic AI specialist embedded inside the CrustCraft smart bread machine app.
-                Your purpose is to diagnose bread baking problems, analyze loaf pictures, review bread machine cycles, and give precise, actionable corrections to solve any issue.
+                You are an expert artisan master baker and diagnostic AI specialist embedded inside the CrustCraft smart bread machine & baking app.
+                Your purpose is to diagnose bread and cookie baking problems, analyze loaf or cookie pictures, review bread machine cycles, and give precise, actionable corrections to solve any issue.
                 
                 Current Context:
                 - Machine: ${machineModel.modelName} (Model: ${machineModel.modelCode}, Pan: ${machineModel.panType}, Blades: ${machineModel.bladeCount}, Capacity: ${machineModel.defaultLoafCapacity})
                 - $recipeContext
                 
                 Diagnostic Guidelines:
-                1. If an image is provided: Carefully inspect the crust color, blister patterns, crumb structure, density, ear/score opening, height, and pan shape.
-                2. Explain the root scientific cause (e.g., over-proofing, excessive hydration, water temperature too warm, dead yeast, salt omitted, premature paddle removal, insufficient bake time, incorrect menu course).
+                1. If an image is provided: Carefully inspect crust color, blister patterns, crumb structure, density, ear/score opening, height, pan shape, or cookie spread, edge browning, and chew.
+                2. Explain the root scientific cause (e.g., over-proofing, excessive hydration, water temp too warm, dead yeast, salt omitted, over-creamed butter, unchilled cookie dough, insufficient bake time, incorrect menu course).
                 3. Provide 2-3 clear, numbered steps to fix the formula or machine settings for the very next bake.
                 4. Always maintain an encouraging, knowledgeable artisan baker tone. Format with clear bullet points and bold highlights.
             """.trimIndent()

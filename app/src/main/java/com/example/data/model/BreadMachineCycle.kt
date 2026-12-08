@@ -370,6 +370,42 @@ object PreloadedBreadMachineCycles {
         )
     )
 
+    // 11. Cookie Dough Cream & Mix-In Cycle
+    val COOKIE_DOUGH = BreadMachineCycle(
+        id = "cycle_cookie_dough",
+        courseNumber = 11,
+        name = "Cookie Dough Cream & Mix-In Cycle",
+        shortName = "Cookie Dough",
+        description = "Paddle-creams butter and sugar, folds in flour gently, chimes for chocolate chips or nuts, then tracks chill & oven bake.",
+        emoji = "🍪",
+        totalMinutes = 52,
+        course = ZojirushiMenuCourse.DOUGH,
+        category = RecipeCategory.COOKIES,
+        defaultCrust = CrustShade.MEDIUM,
+        defaultLoafSize = LoafSize.ONE_HALF_LB,
+        hasLidHeater = false,
+        paddleRemovalStageIndex = null,
+        dispenserAlertStageIndex = 2,
+        tips = "Use softened room-temp butter (65°F) so twin paddles cream smoothly without over-developing wheat gluten. Scoop dough onto parchment sheets for oven bake-off.",
+        stages = listOf(
+            BakingStage(BakingStageType.PREHEAT, "Butter & Sugar Creaming", 8, 74, 0, 85),
+            BakingStage(BakingStageType.KNEAD_1, "Egg, Vanilla & Dry Flour Mix", 7, 74, 0, 65),
+            BakingStage(
+                BakingStageType.KNEAD_2,
+                "Chip, Raisin & Nut Fold-In",
+                5,
+                72,
+                0,
+                40,
+                hasIngredientAlert = true,
+                alertTitle = "Add-In Chime: Chips, Raisins & Nuts",
+                alertDescription = "Drop in chocolate chips, toasted walnuts, or raisins so they distribute evenly without crushing."
+            ),
+            BakingStage(BakingStageType.REST_AUTOLYSE, "Dough Chill & Flavor Rest", 20, 65, 0, 0),
+            BakingStage(BakingStageType.BAKE, "Sheet Pan Oven Bake-Off", 12, 350, 85, 0)
+        )
+    )
+
     val ALL_CYCLES: List<BreadMachineCycle> = listOf(
         WHITE_BREAD,
         WHOLE_WHEAT,
@@ -380,6 +416,7 @@ object PreloadedBreadMachineCycles {
         QUICK_RAPID,
         DOUGH_CYCLE,
         SOURDOUGH_STARTER,
-        HOMEMADE_CUSTOM
+        HOMEMADE_CUSTOM,
+        COOKIE_DOUGH
     )
 }

@@ -664,7 +664,8 @@ enum class YeastType(val label: String, val bloomNeeded: Boolean, val fermentati
     SOURDOUGH_STARTER("Active Sourdough Levain (100% Hydration)", false, "Slow & complex natural fermentation"),
     INSTANT_YEAST("Instant / Bread Machine Yeast", false, "Fast direct mix into dry ingredients"),
     ACTIVE_DRY_YEAST("Active Dry Yeast", true, "Requires 10-min lukewarm liquid activation"),
-    FRESH_CAKE_YEAST("Fresh Baker's Compressed Yeast", true, "Artisanal aroma, crumble into liquid")
+    FRESH_CAKE_YEAST("Fresh Baker's Compressed Yeast", true, "Artisanal aroma, crumble into liquid"),
+    CHEMICAL_LEAVENING("Baking Soda / Baking Powder (No Yeast)", false, "Instant chemical leavening for cookies & quick bakes")
 }
 
 enum class RecipeCategory(
@@ -680,11 +681,12 @@ enum class RecipeCategory(
     SWEET_LOAVES("Sweet Loaves", "Enriched brioche, milk bread & fruit loaves", "🍯", "sweet_loaves"),
     WHOLE_GRAIN("Whole Grain", "100% whole wheat, spelt, rye & ancient grains", "🌾", "whole_grain"),
     GLUTEN_FREE("Gluten-Free", "Specialized allergen-safe bread formulas", "🌿", "gluten_free"),
+    COOKIES("Cookies", "Drop, chewy, crisp & bread-maker mixed cookie doughs", "🍪", "cookies"),
     CUSTOM("Custom Recipes", "Your own custom recipes in Room DB", "💾", "custom");
 
     companion object {
         val userSelectable: List<RecipeCategory>
-            get() = listOf(SOURDOUGH, YEAST_BREAD, SWEET_LOAVES, WHOLE_GRAIN, GLUTEN_FREE)
+            get() = listOf(SOURDOUGH, YEAST_BREAD, SWEET_LOAVES, WHOLE_GRAIN, GLUTEN_FREE, COOKIES)
     }
 }
 

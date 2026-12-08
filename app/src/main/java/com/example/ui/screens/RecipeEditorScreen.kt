@@ -78,6 +78,7 @@ import com.example.data.model.LoafSize
 import com.example.data.model.RecipeCategory
 import com.example.data.model.RecipeIngredient
 import com.example.data.model.YeastType
+import com.example.data.model.ZojirushiMenuCourse
 import java.io.File
 import java.util.UUID
 
@@ -94,6 +95,7 @@ fun RecipeEditorScreen(
     var description by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(RecipeCategory.SOURDOUGH) }
     var categoryExpanded by remember { mutableStateOf(false) }
+    val isCookie = selectedCategory == RecipeCategory.COOKIES
 
     var primaryFlour by remember { mutableStateOf("Unbleached Bread Flour") }
     var specialtyFloursInput by remember { mutableStateOf("Rye Flour (10%)") }
@@ -193,6 +195,33 @@ fun RecipeEditorScreen(
     var rise3Mins by remember { mutableStateOf("40") }
     var bakeMins by remember { mutableStateOf("50") }
 
+    fun applyCookieDefaults() {
+        primaryFlour = "All-Purpose Flour"
+        specialtyFloursInput = "Brown Butter, Chocolate Chips"
+        selectedYeast = YeastType.CHEMICAL_LEAVENING
+        hydrationPercent = 32f
+        selectedCrust = CrustShade.MEDIUM
+        preheatMins = "8"
+        knead1Mins = "7"
+        autolyseMins = "20"
+        knead2Mins = "5"
+        rise1Mins = "0"
+        rise2Mins = "0"
+        rise3Mins = "0"
+        bakeMins = "12"
+        ingredients.clear()
+        ingredients.addAll(
+            listOf(
+                RecipeIngredient("ck1", "Unsalted Butter (softened)", "170 g", 61f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck2", "Brown Sugar + Cane Sugar", "240 g", 86f, BakingStageType.PREHEAT),
+                RecipeIngredient("ck3", "Large Eggs + Vanilla", "55 g + 1 tsp", 20f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck4", "All-Purpose Flour", "280 g", 100f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck5", "Baking Soda + Fine Salt", "4 g + 4 g", 2.8f, BakingStageType.KNEAD_1),
+                RecipeIngredient("ck6", "Chocolate Chips / Walnuts", "200 g", 71f, BakingStageType.KNEAD_2, isAutoDispenser = true)
+            )
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -219,35 +248,54 @@ fun RecipeEditorScreen(
                         onClick = {
                             if (title.isBlank()) return@Button
                             val recipeId = "custom_${UUID.randomUUID()}"
-                            val customStages = listOf(
-                                BakingStage(BakingStageType.PREHEAT, "Preheat & Equalize", preheatMins.toIntOrNull() ?: 15, 80),
-                                BakingStage(BakingStageType.KNEAD_1, "Initial Hydration Knead", knead1Mins.toIntOrNull() ?: 10, 80, motorRpm = 45),
-                                BakingStage(BakingStageType.REST_AUTOLYSE, "Autolyse Rest", autolyseMins.toIntOrNull() ?: 15, 80),
-                                BakingStage(
-                                    BakingStageType.KNEAD_2,
-                                    "Gluten Knead & Add-ins",
-                                    knead2Mins.toIntOrNull() ?: 20,
-                                    82,
-                                    motorRpm = 115,
-                                    hasIngredientAlert = true,
-                                    alertTitle = "Dispenser Beep: Add Ingredients",
-                                    alertDescription = "Add custom mix-ins into the pan or dispenser door."
-                                ),
-                                BakingStage(BakingStageType.RISE_1, "Bulk Rise", rise1Mins.toIntOrNull() ?: 45, 85),
-                                BakingStage(BakingStageType.PUNCH_DOWN, "Punch Down & Paddle Out", 3, 85, hasIngredientAlert = true, alertTitle = "Extract Paddle"),
-                                BakingStage(BakingStageType.RISE_2, "Intermediate Rise", rise2Mins.toIntOrNull() ?: 30, 88),
-                                BakingStage(
-                                    BakingStageType.RISE_3,
-                                    "Final Proof & Score",
-                                    rise3Mins.toIntOrNull() ?: 40,
-                                    90,
-                                    hasIngredientAlert = true,
-                                    alertTitle = "Score Loaf & Mist",
-                                    alertDescription = "Slash top of loaf for optimal oven spring."
-                                ),
-                                BakingStage(BakingStageType.BAKE, "Artisan Bake", bakeMins.toIntOrNull() ?: 50, 375, heatingPowerPercent = 90),
-                                BakingStage(BakingStageType.KEEP_WARM, "Warm Hold", 15, 140)
-                            )
+                            val customStages = if (isCookie) {
+                                listOf(
+                                    BakingStage(BakingStageType.PREHEAT, "Butter & Sugar Creaming", preheatMins.toIntOrNull() ?: 8, 72, motorRpm = 85),
+                                    BakingStage(BakingStageType.KNEAD_1, "Egg & Dry Flour Mix", knead1Mins.toIntOrNull() ?: 7, 72, motorRpm = 60),
+                                    BakingStage(
+                                        BakingStageType.KNEAD_2,
+                                        "Chip & Nut Add-In Fold",
+                                        knead2Mins.toIntOrNull() ?: 5,
+                                        70,
+                                        motorRpm = 35,
+                                        hasIngredientAlert = true,
+                                        alertTitle = "Add-In Chime: Chips, Raisins & Nuts",
+                                        alertDescription = "Drop cookie mix-ins into the pan so they stay chunky."
+                                    ),
+                                    BakingStage(BakingStageType.REST_AUTOLYSE, "Dough Chill & Flavor Rest", autolyseMins.toIntOrNull() ?: 20, 62),
+                                    BakingStage(BakingStageType.BAKE, "Sheet Pan Bake (350°F)", bakeMins.toIntOrNull() ?: 12, 350, heatingPowerPercent = 85)
+                                )
+                            } else {
+                                listOf(
+                                    BakingStage(BakingStageType.PREHEAT, "Preheat & Equalize", preheatMins.toIntOrNull() ?: 15, 80),
+                                    BakingStage(BakingStageType.KNEAD_1, "Initial Hydration Knead", knead1Mins.toIntOrNull() ?: 10, 80, motorRpm = 45),
+                                    BakingStage(BakingStageType.REST_AUTOLYSE, "Autolyse Rest", autolyseMins.toIntOrNull() ?: 15, 80),
+                                    BakingStage(
+                                        BakingStageType.KNEAD_2,
+                                        "Gluten Knead & Add-ins",
+                                        knead2Mins.toIntOrNull() ?: 20,
+                                        82,
+                                        motorRpm = 115,
+                                        hasIngredientAlert = true,
+                                        alertTitle = "Dispenser Beep: Add Ingredients",
+                                        alertDescription = "Add custom mix-ins into the pan or dispenser door."
+                                    ),
+                                    BakingStage(BakingStageType.RISE_1, "Bulk Rise", rise1Mins.toIntOrNull() ?: 45, 85),
+                                    BakingStage(BakingStageType.PUNCH_DOWN, "Punch Down & Paddle Out", 3, 85, hasIngredientAlert = true, alertTitle = "Extract Paddle"),
+                                    BakingStage(BakingStageType.RISE_2, "Intermediate Rise", rise2Mins.toIntOrNull() ?: 30, 88),
+                                    BakingStage(
+                                        BakingStageType.RISE_3,
+                                        "Final Proof & Score",
+                                        rise3Mins.toIntOrNull() ?: 40,
+                                        90,
+                                        hasIngredientAlert = true,
+                                        alertTitle = "Score Loaf & Mist",
+                                        alertDescription = "Slash top of loaf for optimal oven spring."
+                                    ),
+                                    BakingStage(BakingStageType.BAKE, "Artisan Bake", bakeMins.toIntOrNull() ?: 50, 375, heatingPowerPercent = 90),
+                                    BakingStage(BakingStageType.KEEP_WARM, "Warm Hold", 15, 140)
+                                )
+                            }
 
                             val totalTime = customStages.sumOf { it.durationMinutes }
 
@@ -256,8 +304,11 @@ fun RecipeEditorScreen(
                             val newRecipe = BreadRecipe(
                                 id = recipeId,
                                 title = title.trim(),
-                                subtitle = if (subtitle.isBlank()) "${selectedCategory.label} • Custom Blend" else subtitle.trim(),
-                                description = if (description.isBlank()) "Custom artisan recipe with ${primaryFlour} and ${hydrationPercent.toInt()}% hydration." else description.trim(),
+                                subtitle = if (subtitle.isBlank()) "${selectedCategory.label} • Custom Formula" else subtitle.trim(),
+                                description = if (description.isBlank()) {
+                                    if (isCookie) "Custom cookie dough mixed on Dough mode using $primaryFlour."
+                                    else "Custom artisan recipe with $primaryFlour and ${hydrationPercent.toInt()}% hydration."
+                                } else description.trim(),
                                 category = selectedCategory,
                                 primaryFlour = primaryFlour.trim(),
                                 specialtyFlours = specialtyList,
@@ -268,11 +319,19 @@ fun RecipeEditorScreen(
                                 totalTimeMinutes = totalTime,
                                 ingredients = ingredients.toList(),
                                 stages = customStages,
-                                bakerNotes = listOf(
-                                    "Custom formula saved to CrustCraft library.",
-                                    "Adjust bake temperature offset if crust is too dark or light."
-                                ),
+                                bakerNotes = if (isCookie) {
+                                    listOf(
+                                        "Custom cookie recipe saved to CrustCraft Room library.",
+                                        "Mix gently on Dough mode and scoop onto parchment-lined trays for baking."
+                                    )
+                                } else {
+                                    listOf(
+                                        "Custom formula saved to CrustCraft library.",
+                                        "Adjust bake temperature offset if crust is too dark or light."
+                                    )
+                                },
                                 isCustom = true,
+                                zojirushiRecommendedCourse = if (isCookie) ZojirushiMenuCourse.DOUGH else ZojirushiMenuCourse.EUROPEAN,
                                 photoUri = photoUri
                             )
                             onSaveRecipe(newRecipe)
@@ -316,7 +375,7 @@ fun RecipeEditorScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Completed Loaf Photo",
+                            text = if (isCookie) "Completed Cookie Batch Photo" else "Completed Loaf Photo",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -338,7 +397,7 @@ fun RecipeEditorScreen(
                         ) {
                             AsyncImage(
                                 model = photoUri,
-                                contentDescription = "Loaf photo preview",
+                                contentDescription = "Recipe photo preview",
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop
                             )
@@ -368,7 +427,10 @@ fun RecipeEditorScreen(
                         }
                     } else {
                         Text(
-                            text = "Take a photo of your loaf with the camera or pick from your device gallery.",
+                            text = if (isCookie)
+                                "Take a photo of your baked cookies or pick one from your device gallery."
+                            else
+                                "Take a photo of your loaf with the camera or pick from your device gallery.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -419,7 +481,9 @@ fun RecipeEditorScreen(
                         value = title,
                         onValueChange = { title = it },
                         label = { Text("Recipe Title *") },
-                        placeholder = { Text("e.g. Rosemary Polenta Sourdough") },
+                        placeholder = {
+                            Text(if (isCookie) "e.g. Matcha White Chocolate Chip Cookies" else "e.g. Rosemary Polenta Sourdough")
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -427,7 +491,9 @@ fun RecipeEditorScreen(
                         value = subtitle,
                         onValueChange = { subtitle = it },
                         label = { Text("Subtitle / Tagline") },
-                        placeholder = { Text("e.g. 72% Hydration • Golden Crust") },
+                        placeholder = {
+                            Text(if (isCookie) "e.g. Soft & Chewy • Add-In Chip Chime" else "e.g. 72% Hydration • Golden Crust")
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -475,11 +541,29 @@ fun RecipeEditorScreen(
                                         }
                                     },
                                     onClick = {
+                                        val wasCookie = selectedCategory == RecipeCategory.COOKIES
                                         selectedCategory = cat
                                         categoryExpanded = false
+                                        if (cat == RecipeCategory.COOKIES && !wasCookie) {
+                                            applyCookieDefaults()
+                                        } else if (cat != RecipeCategory.COOKIES && selectedYeast == YeastType.CHEMICAL_LEAVENING) {
+                                            selectedYeast = YeastType.INSTANT_YEAST
+                                        }
                                     }
                                 )
                             }
+                        }
+                    }
+
+                    if (isCookie) {
+                        FilledTonalButton(
+                            onClick = { applyCookieDefaults() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("load_cookie_template_btn"),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text("🍪 Reset to Classic Cookie Dough Template", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -545,13 +629,16 @@ fun RecipeEditorScreen(
                         }
                     }
 
-                    // Hydration Slider
+                    // Hydration / Butter-Egg Moisture Slider
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Baker's Hydration Target", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                if (isCookie) "Butter & Egg Moisture Ratio" else "Baker's Hydration Target",
+                                style = MaterialTheme.typography.labelMedium
+                            )
                             Text(
                                 "${hydrationPercent.toInt()}%",
                                 style = MaterialTheme.typography.titleMedium,
@@ -562,8 +649,8 @@ fun RecipeEditorScreen(
                         Slider(
                             value = hydrationPercent,
                             onValueChange = { hydrationPercent = it },
-                            valueRange = 50f..88f,
-                            steps = 37
+                            valueRange = 20f..88f,
+                            steps = 67
                         )
                     }
                 }
@@ -656,31 +743,41 @@ fun RecipeEditorScreen(
                         OutlinedTextField(
                             value = autolyseMins,
                             onValueChange = { autolyseMins = it },
-                            label = { Text("Autolyse (m)") },
+                            label = { Text(if (isCookie) "Dough Chill (m)" else "Autolyse (m)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = knead2Mins,
                             onValueChange = { knead2Mins = it },
-                            label = { Text("Knead 2 (m)") },
+                            label = { Text(if (isCookie) "Mix-In Fold (m)" else "Knead 2 (m)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f)
                         )
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = rise1Mins,
-                            onValueChange = { rise1Mins = it },
-                            label = { Text("Bulk Rise (m)") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
-                        )
+                        if (!isCookie) {
+                            OutlinedTextField(
+                                value = rise1Mins,
+                                onValueChange = { rise1Mins = it },
+                                label = { Text("Bulk Rise (m)") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f)
+                            )
+                        } else {
+                            OutlinedTextField(
+                                value = preheatMins,
+                                onValueChange = { preheatMins = it },
+                                label = { Text("Creaming (m)") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         OutlinedTextField(
                             value = bakeMins,
                             onValueChange = { bakeMins = it },
-                            label = { Text("Bake (m)") },
+                            label = { Text(if (isCookie) "Sheet Bake (m)" else "Bake (m)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.weight(1f)
                         )

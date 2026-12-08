@@ -76,6 +76,18 @@ fun HydrationCalculatorSheet(
         ((totalWater / totalFlour) * 100f).toInt()
     } else 0
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val isPureWaterEgg = flourGrams == 0f && waterGrams > 0f && starterGrams == 0f
+    val isSoupEgg = hydrationPercent >= 100
+    val isHitchhikerEgg = hydrationPercent == 42
+
+    androidx.compose.runtime.LaunchedEffect(isSoupEgg, isHitchhikerEgg) {
+        if (isSoupEgg || isHitchhikerEgg) {
+            com.example.data.eastereggs.EasterEggManager.getInstance(context)
+                .unlock(com.example.data.eastereggs.BakerEasterEgg.HYDRATION_ALCHEMIST)
+        }
+    }
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
@@ -131,14 +143,14 @@ fun HydrationCalculatorSheet(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "TOTAL HYDRATION",
+                        text = if (isSoupEgg) "🥣 EXTREME SOUP HYDRATION!" else if (isHitchhikerEgg) "🌌 HITCHHIKER'S HYDRATION" else "TOTAL HYDRATION",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "$hydrationPercent%",
+                        text = if (isPureWaterEgg) "∞%" else "$hydrationPercent%",
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Black,
                         fontFamily = FontFamily.Monospace,
@@ -147,6 +159,9 @@ fun HydrationCalculatorSheet(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = when {
+                            isPureWaterEgg -> "💧 Pure Water! Bold minimalist loaf. Zero gluten, maximum refreshment!"
+                            isSoupEgg -> "🥣 Bread Soup Alert! You've unlocked legendary Pan de Cristal (or pancake batter) — Secret Unlocked!"
+                            isHitchhikerEgg -> "🌌 42% — The Answer to Life, the Universe, and Very Stiff Bagels (Don't forget your towel!) — Secret Unlocked!"
                             hydrationPercent < 58 -> "Low Hydration (Bagels, dense rye)"
                             hydrationPercent in 58..65 -> "Standard Hydration (Sandwich loaf, soft crumb)"
                             hydrationPercent in 66..74 -> "Artisan Sourdough Sweetspot (Blistered crust & open crumb)"

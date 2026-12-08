@@ -71,6 +71,10 @@ fun MachineSettingsScreen(
     onSetSimulationSpeed: (Int) -> Unit,
     onTestNotification: () -> Unit,
     onUpdateConverterSettings: (ConverterSettings) -> Unit = {},
+    discoveredEggCount: Int = 0,
+    totalEggCount: Int = 6,
+    onFirmwareFooterTapped: () -> Unit = {},
+    onOpenSecretVault: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val isZojirushi = telemetry.model.isZojirushi
@@ -762,6 +766,52 @@ fun MachineSettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Open Official ${currentModel.modelCode} Manual")
+                }
+            }
+        }
+
+        // Subtle Artisan Firmware Footer (Tap 5 times to unlock the Secret Firmware Kneader Easter Egg!)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable { onFirmwareFooterTapped() }
+                .testTag("firmware_easter_egg_footer"),
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "CrustCraft Artisan Firmware v4.2.0 • Baker's Dozen Build",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "Hand-kneaded with Kotlin & Room SQLite • Twin-Blade Certified",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                )
+                if (discoveredEggCount > 0) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = onOpenSecretVault,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.testTag("settings_open_vault_btn")
+                    ) {
+                        Text(
+                            text = "🥚 Forbidden Crumb Vault ($discoveredEggCount / $totalEggCount Secrets)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

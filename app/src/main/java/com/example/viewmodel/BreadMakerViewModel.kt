@@ -20,8 +20,11 @@ import com.example.data.model.MachineTelemetry
 import com.example.data.model.PreloadedBreadMachineCycles
 import com.example.data.model.PreloadedTimerRoutines
 import com.example.data.model.RecipeCategory
+import com.example.data.model.RecipeIngredient
+import com.example.data.model.ShoppingListItem
 import com.example.data.model.StageTimersState
 import com.example.data.model.StepCompletionAlert
+import com.example.data.model.TemporaryShoppingListStore
 import com.example.data.model.TimerRoutine
 import com.example.data.model.TimerStageCategory
 import com.example.data.model.ZojirushiMenuCourse
@@ -48,6 +51,16 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
 
     private val repository: RecipeRepository
     private val notificationHelper: BreadNotificationHelper = BreadNotificationHelper(application)
+    private val easterEggManager: com.example.data.eastereggs.EasterEggManager =
+        com.example.data.eastereggs.EasterEggManager.getInstance(application)
+
+    val easterEggState: StateFlow<com.example.data.eastereggs.EasterEggUiState> = easterEggManager.state
+
+    private var titleTapCount = 0
+    private var lastTitleTapMs = 0L
+    private var firmwareTapCount = 0
+    private var lastFirmwareTapMs = 0L
+    private var lidPeekCount = 0
 
     private val _telemetry = MutableStateFlow(MachineTelemetry())
     val telemetry: StateFlow<MachineTelemetry> = _telemetry.asStateFlow()
@@ -71,6 +84,10 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
     // Bread Stage Countdown Timer State
     private val _stageTimersState = MutableStateFlow(StageTimersState())
     val stageTimersState: StateFlow<StageTimersState> = _stageTimersState.asStateFlow()
+
+    // Temporary In-Session Shopping List
+    private val shoppingListStore = TemporaryShoppingListStore()
+    val shoppingListItems: StateFlow<List<ShoppingListItem>> = shoppingListStore.items
 
     private var stageCountdownJob: Job? = null
     private var tickerJob: Job? = null
@@ -272,6 +289,15 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
     fun toggleLid() {
         _telemetry.update { it.copy(lidOpen = !it.lidOpen) }
         val isOpen = _telemetry.value.lidOpen
+        if (isOpen) {
+            lidPeekCount++
+            if (lidPeekCount == 5) {
+                lidPeekCount = 0
+                easterEggManager.unlock(com.example.data.eastereggs.BakerEasterEgg.LID_PEEK_GREMLIN)
+                showFeedback("👀 Stop peeking! Every lid lift costs your sourdough 20°F of oven spring!")
+                return
+            }
+        }
         if (isOpen && _telemetry.value.state == MachineState.RUNNING) {
             showFeedback("⚠️ Warning: Lid opened during baking cycle. Heat loss in chamber!")
         } else {
@@ -1381,4 +1407,139 @@ class BreadMakerViewModel(application: Application) : AndroidViewModel(applicati
         notificationHelper.sendBakeCompleteNotification(entity.cycleName)
         showFeedback("🎉 Multi-stage bread machine cycle complete: ${entity.cycleName}!")
     }
+
+    // =========================================================================
+    // EASTER EGGS & FORBIDDEN CRUMB VAULT
+    // =========================================================================
+
+    fun onAppTitleTapped() {
+        val now = System.currentTimeMillis()
+        if (now - lastTitleTapMs > 2500L) {
+            titleTapCount = 0
+        }
+        lastTitleTapMs = now
+        titleTapCount++
+
+        when {
+            titleTapCount in 4..6 -> {
+                val remaining = 7 - titleTapCount
+                showFeedback("🥖 You are $remaining tap${if (remaining == 1) "" else "s"} away from becoming a Sourdough Whisperer...")
+            }
+            titleTapCount >= 7 -> {
+                titleTapCount = 0
+                easterEggManager.unlock(com.example.data.eastereggs.BakerEasterEgg.GOLDEN_CRUMB_TAPS)
+                showFeedback("👑 Golden Crumb Mode & Secret Vault Unlocked!")
+            }
+        }
+    }
+
+    fun onFirmwareFooterTapped() {
+        val now = System.currentTimeMillis()
+        if (now - lastFirmwareTapMs > 2500L) {
+            firmwareTapCount = 0
+        }
+        lastFirmwareTapMs = now
+        firmwareTapCount++
+
+        when {
+            firmwareTapCount in 3..4 -> {
+                val remaining = 5 - firmwareTapCount
+                showFeedback("⚙️ Kneading secret firmware... $remaining more tap${if (remaining == 1) "" else "s"}!")
+            }
+            firmwareTapCount >= 5 -> {
+                firmwareTapCount = 0
+                easterEggManager.unlock(com.example.data.eastereggs.BakerEasterEgg.FIRMWARE_KNEADER)
+                easterEggManager.openVault()
+            }
+        }
+    }
+
+    fun unlockSecretGoldRushRecipe(loadIntoMachine: Boolean = false) {
+        val secretRecipe = com.example.data.eastereggs.EasterEggSecrets.SECRET_GOLD_RUSH_RECIPE
+        viewModelScope.launch {
+            repository.saveCustomRecipe(secretRecipe)
+            easterEggManager.unlock(com.example.data.eastereggs.BakerEasterEgg.VAULT_MOTHERDOUGH)
+            if (loadIntoMachine) {
+                loadRecipe(secretRecipe)
+            } else {
+                showFeedback("📜 Unlocked & saved \"1849 Gold Rush Motherdough\" to your Room Recipe Library!")
+            }
+        }
+    }
+
+    fun unlockCakeJokeEasterEgg() {
+        easterEggManager.unlock(com.example.data.eastereggs.BakerEasterEgg.VAULT_MOTHERDOUGH)
+        showFeedback("🍰 The Brioche is a Lie — Secret Baker Badge claimed!")
+    }
+
+    fun openEasterEggVault() {
+        easterEggManager.openVault()
+    }
+
+    fun closeEasterEggVault() {
+        easterEggManager.closeVault()
+    }
+
+    fun dismissEasterEggBanner() {
+        easterEggManager.dismissRecentlyUnlocked()
+    }
+
+    fun toggleGoldenCrumbMode(enabled: Boolean) {
+        easterEggManager.toggleGoldenCrumbMode(enabled)
+        showFeedback(if (enabled) "👑 Golden Crumb Crown Mode enabled!" else "Golden Crumb Crown Mode paused")
+    }
+
+    fun triggerBreadRain() {
+        easterEggManager.triggerBreadRain()
+    }
+
+    fun nextBakerFortune() {
+        easterEggManager.nextFortune()
+    }
+
+    // =========================================================================
+    // TEMPORARY SHOPPING LIST OPERATIONS (IN-SESSION ONLY)
+    // =========================================================================
+
+    fun addIngredientsToShoppingList(recipe: BreadRecipe, selectedIngredients: List<RecipeIngredient>) {
+        val addedCount = shoppingListStore.addIngredientsFromRecipe(recipe, selectedIngredients)
+        if (addedCount > 0) {
+            showFeedback("🛒 Added $addedCount ingredient${if (addedCount == 1) "" else "s"} from ${recipe.title} to shopping list")
+        }
+    }
+
+    fun addCustomShoppingItem(name: String, amount: String) {
+        if (shoppingListStore.addCustomItem(name, amount)) {
+            showFeedback("🛒 Added \"${name.trim()}\" to temporary shopping list")
+        }
+    }
+
+    fun toggleShoppingItemChecked(itemId: String) {
+        shoppingListStore.toggleItemChecked(itemId)
+    }
+
+    fun updateShoppingItem(itemId: String, newName: String, newAmount: String) {
+        shoppingListStore.updateItem(itemId, newName, newAmount)
+        showFeedback("Updated item in shopping list")
+    }
+
+    fun removeShoppingItem(itemId: String) {
+        shoppingListStore.removeItem(itemId)
+    }
+
+    fun setAllShoppingItemsChecked(checked: Boolean) {
+        shoppingListStore.setAllChecked(checked)
+    }
+
+    fun clearCheckedShoppingItems() {
+        shoppingListStore.clearChecked()
+        showFeedback("Cleared checked items from temporary shopping list")
+    }
+
+    fun clearAllShoppingItems() {
+        shoppingListStore.clearAll()
+        showFeedback("Cleared temporary shopping list")
+    }
+
+    fun formatShoppingListText(): String = shoppingListStore.formatAsPlainText()
 }

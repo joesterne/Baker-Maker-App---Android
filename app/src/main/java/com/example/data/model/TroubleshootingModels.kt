@@ -142,6 +142,29 @@ object BreadTroubleshootingKnowledgeBase {
             immediateFix = "1. Feed starter 4–6 hours prior to baking so it is at young peak rather than falling and acidic.\n2. Reduce levain percentage from 25% down to 15%–18%.\n3. Add 1/2 tsp sugar to balance lactic vs acetic acid ratios.",
             machineTuning = "Use cooler water (68°F) for dough mixing to prolong sweet lactic fermentation.",
             tipQuote = "\"Feed your levain shortly before mixing to favor sweet creamy lactic notes over sharp vinegar.\""
+        ),
+        TroubleshootingIssue(
+            id = "cookies_spread_flat",
+            symptom = "Cookies Spread Too Flat / Thin",
+            iconEmoji = "🍪",
+            shortDescription = "Cookie dough melted into thin crispy pancakes on the sheet pan",
+            keywords = listOf("cookie", "cookies", "spread", "pancake", "thin", "puddle", "flat cookie"),
+            primaryCause = "Butter was melted or too warm (>72°F) during creaming, dough was not chilled before baking, or baking tray was still hot from the prior batch.",
+            immediateFix = "1. Chill mixed cookie dough for 20–30 minutes before scooping.\n2. Use cool, softened butter (65°F) rather than greasy melted butter.\n3. Add 1–2 tbsp extra all-purpose flour and always scoop onto cool parchment sheets.",
+            machineTuning = "Use CrustCraft's 'Cookie Dough Cream & Mix-In' cycle—do not enable pan Preheat heating during butter creaming.",
+            hydrationAdjustmentPercent = -3,
+            tipQuote = "\"Warm dough + warm baking sheet guarantees flat cookies—always chill before baking!\""
+        ),
+        TroubleshootingIssue(
+            id = "cookies_too_cakey",
+            symptom = "Cookies Turned Out Dry or Cakey",
+            iconEmoji = "🧁",
+            shortDescription = "Cookies baked up puffy like muffin tops instead of chewy centers",
+            keywords = listOf("cakey", "puffy", "cookie", "muffin", "dry cookie", "overmixed"),
+            primaryCause = "Too much flour (scooped instead of weighed), over-mixing after flour addition (developing bread gluten), or too much baking powder/egg.",
+            immediateFix = "1. Weigh flour accurately on a gram scale (280g instead of packed measuring cups).\n2. Swap 25% granulated sugar for dark brown sugar for chewy molasses moisture.\n3. Stop the bread machine Knead 1 mix as soon as flour streaks disappear.",
+            machineTuning = "Check cookie dough at minute 5 of Knead 1 so gluten doesn't over-develop.",
+            tipQuote = "\"Chewy cookies rely on brown sugar and minimal flour mixing once dry ingredients enter.\""
         )
     )
 

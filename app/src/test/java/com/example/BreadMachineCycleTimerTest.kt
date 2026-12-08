@@ -13,7 +13,7 @@ class BreadMachineCycleTimerTest {
     @Test
     fun testPreloadedBreadMachineCyclesCompleteness() {
         val allCycles = PreloadedBreadMachineCycles.ALL_CYCLES
-        assertEquals(10, allCycles.size)
+        assertEquals(11, allCycles.size)
 
         // Verify key bread machine cycles exist
         val white = allCycles.find { it.course == ZojirushiMenuCourse.WHITE }
@@ -36,11 +36,17 @@ class BreadMachineCycleTimerTest {
         assertNotNull(glutenFree)
         assertEquals(145, glutenFree!!.totalMinutes)
 
-        val dough = allCycles.find { it.course == ZojirushiMenuCourse.DOUGH }
+        val dough = allCycles.find { it.id == "cycle_dough" }
         assertNotNull(dough)
         assertEquals(110, dough!!.totalMinutes)
         // Dough cycle does not bake
         assertTrue(dough.stages.none { it.type == BakingStageType.BAKE })
+
+        val cookieDough = allCycles.find { it.id == "cycle_cookie_dough" }
+        assertNotNull(cookieDough)
+        assertEquals(52, cookieDough!!.totalMinutes)
+        assertNotNull(cookieDough.dispenserAlertStageIndex)
+        assertTrue(cookieDough.stages[cookieDough.dispenserAlertStageIndex!!].hasIngredientAlert)
     }
 
     @Test

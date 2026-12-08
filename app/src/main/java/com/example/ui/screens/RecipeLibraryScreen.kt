@@ -83,6 +83,8 @@ fun RecipeLibraryScreen(
     onDeleteCustomRecipe: ((String) -> Unit)? = null,
     onToggleFavorite: (String) -> Unit = {},
     currentModel: BreadMakerModel = BreadMakerModel.ZOJIRUSHI_BB_PDC20,
+    onUnlockSecretGoldRushRecipe: (Boolean) -> Unit = {},
+    onTriggerCakeJoke: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -167,7 +169,7 @@ fun RecipeLibraryScreen(
                 placeholder = {
                     Text(
                         if (selectedCategory == RecipeCategory.ALL)
-                            "Search all recipes (Sourdough, Yeast Bread, Sweet Loaves)..."
+                            "Search recipes (Sourdough, Bread, Sweet Loaves, Cookies)..."
                         else
                             "Search within ${selectedCategory.label}..."
                     )
@@ -269,12 +271,17 @@ fun RecipeLibraryScreen(
                         )
                     }
                     val currentCount = if (selectedCategory == RecipeCategory.ALL) recipes.size else (categoryCounts[selectedCategory] ?: recipes.size)
+                    val countUnitLabel = when (selectedCategory) {
+                        RecipeCategory.COOKIES -> if (currentCount == 1) "Batch" else "Batches"
+                        RecipeCategory.ALL, RecipeCategory.FAVORITES, RecipeCategory.CUSTOM -> if (currentCount == 1) "Recipe" else "Recipes"
+                        else -> if (currentCount == 1) "Loaf" else "Loaves"
+                    }
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                     ) {
                         Text(
-                            text = "$currentCount Loaves",
+                            text = "$currentCount $countUnitLabel",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -285,6 +292,18 @@ fun RecipeLibraryScreen(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
+
+            // Secret Search Easter Egg Banner ("secret", "motherdough", "golden loaf", "konami", "lie")
+            val secretAlreadySaved = recipes.any {
+                it.id == com.example.data.eastereggs.EasterEggSecrets.SECRET_GOLD_RUSH_RECIPE.id
+            }
+            com.example.ui.components.SecretRecipeSearchBanner(
+                searchQuery = searchQuery,
+                alreadySaved = secretAlreadySaved,
+                onUnlockGoldRushRecipe = { onUnlockSecretGoldRushRecipe(secretAlreadySaved) },
+                onTriggerCakeJoke = onTriggerCakeJoke,
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
 
             // Recipe List
             if (recipes.isEmpty()) {
@@ -306,10 +325,11 @@ fun RecipeLibraryScreen(
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
-                            text = if (selectedCategory == RecipeCategory.FAVORITES)
-                                "No Favorite Recipes Yet"
-                            else
-                                "No bread recipes found",
+                            text = when (selectedCategory) {
+                                RecipeCategory.FAVORITES -> "No Favorite Recipes Yet"
+                                RecipeCategory.COOKIES -> "No cookie recipes found"
+                                else -> "No bread recipes found"
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -589,6 +609,22 @@ private fun RecipeCatalogCard(
                     }
                 }
 
+                if (recipe.category == RecipeCategory.COOKIES) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = BreadCrustGolden.copy(alpha = 0.18f)
+                    ) {
+                        Text(
+                            text = "${recipe.category.emoji} Cookie",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                            maxLines = 1
+                        )
+                    }
+                }
+
                 Surface(
                     shape = RoundedCornerShape(6.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant
@@ -649,7 +685,7 @@ private fun RecipeCatalogCard(
                     val hours = recipe.totalTimeMinutes / 60
                     val mins = recipe.totalTimeMinutes % 60
                     Text(
-                        text = "${hours}h ${mins}m",
+                        text = if (hours > 0) "${hours}h ${mins}m" else "${mins}m",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
